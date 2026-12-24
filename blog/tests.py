@@ -168,3 +168,40 @@ class BlogAPITests(TestCase):
         # draft_post is excluded from published count
         self.assertEqual(counts["Revival"], 1)
         self.assertEqual(counts["Leadership"], 1)
+
+    def test_media_file_served_when_debug_false(self):
+        import tempfile
+        from io import BytesIO
+        from urllib.parse import urlparse
+
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from django.test import override_settings
+        from PIL import Image
+
+        buf = BytesIO()
+        Image.new("RGB", (10, 10), color=(106, 13, 110)).save(buf, format="PNG")
+        img_bytes = buf.getvalue()
+        uploaded = SimpleUploadedFile("cover.png", img_bytes, content_type="image/png")
+
+        with tempfile.TemporaryDirectory() as tmp_media:
+            with override_settings(DEBUG=False, MEDIA_ROOT=tmp_media):
+                create_res = self.client.post(
+                    "/blog/posts",
+                    {
+                        "title": "Media Test Post",
+                        "content": "Testing media serving in production mode.",
+                        "cover_image": uploaded,
+                        "is_published": "true",
+                    },
+                    format="multipart",
+                )
+                self.assertEqual(create_res.status_code, 201)
+                cover_url = create_res.data["cover_image"]
+                self.assertTrue(cover_url)
+                media_path = urlparse(cover_url).path
+                self.assertTrue(media_path.startswith("/media/blog_images/"))
+
+                media_res = self.client.get(media_path)
+                self.assertEqual(media_res.status_code, 200)
+                body = b"".join(media_res.streaming_content)
+                self.assertEqual(body, img_bytes)

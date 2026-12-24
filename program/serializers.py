@@ -29,6 +29,16 @@ class ProgramSerializer(serializers.ModelSerializer):
             return "Titus 2:14"
         return ""
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if instance.flyer and instance.flyer.name:
+            try:
+                if not instance.flyer.storage.exists(instance.flyer.name):
+                    data["flyer"] = None
+            except Exception:
+                data["flyer"] = None
+        return data
+
 
 class ProgramRegisterSerializer(serializers.Serializer):
     programe_id = serializers.CharField()
