@@ -211,14 +211,14 @@ STATIC_URL = "/static/"
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 if not DEBUG:
-    # Use WhiteNoise CompressedStaticFilesStorage to compress static files without
-    # failing on missing third-party source map (.map) references in vendor assets.
+    # Use Django's StaticFilesStorage so collectstatic finishes quickly without
+    # slow Brotli pre-compression across Jazzmin's vendor assets or missing .map errors.
     STORAGES = {
         "default": {
             "BACKEND": "django.core.files.storage.FileSystemStorage",
         },
         "staticfiles": {
-            "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
         },
     }
 
