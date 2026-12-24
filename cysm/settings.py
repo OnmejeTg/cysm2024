@@ -44,7 +44,7 @@ CORS_ALLOWED_ORIGINS = os.environ.get('CORS_ALLOWED_ORIGINS', 'https://cys-makur
 
 CORS_ALLOW_CREDENTIALS = True
 
-CORS_ALLOW_METHODS = ["GET", "POST", "PUT", "PATCH"]
+CORS_ALLOW_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
 
 # Application definition
 
@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     "drf_spectacular_sidecar",
     "registeration",
     "program",
+    "blog",
     "userauth",
     'rest_framework_simplejwt',
 ]
@@ -245,10 +246,11 @@ JAZZMIN_SETTINGS = {
         {"model": "registeration.Attendee"},
         {"model": "program.Program"},
         {"model": "program.ProgramRegistration"},
+        {"model": "blog.BlogPost"},
     ],
     "show_sidebar": True,
     "navigation_expanded": True,
-    "order_with_respect_to": ["registeration", "program", "auth"],
+    "order_with_respect_to": ["registeration", "program", "blog", "auth"],
     "icons": {
         "auth": "fas fa-users-cog",
         "auth.user": "fas fa-user",
@@ -258,6 +260,10 @@ JAZZMIN_SETTINGS = {
         "program.Program": "fas fa-calendar-alt",
         "program.ProgramRegistration": "fas fa-clipboard-list",
         "program.ProgramAuthentication": "fas fa-qrcode",
+        "blog": "fas fa-newspaper",
+        "blog.BlogPost": "fas fa-pen-nib",
+        "blog.BlogCategory": "fas fa-tags",
+        "blog.BlogComment": "fas fa-comments",
     },
     "default_icon_parents": "fas fa-chevron-circle-right",
     "default_icon_children": "fas fa-circle",

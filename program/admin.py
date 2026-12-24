@@ -66,8 +66,15 @@ class ProgramRegDateYearFilter(admin.SimpleListFilter):
 
 @admin.register(Program)
 class ProgramAdmin(ProgramYearExportMixin, ImportExportModelAdmin):
-    list_display = ("name", "get_program_year", "start_datetime", "end_datetime", "theme")
-    search_fields = ("name", "theme", "description")
+    list_display = (
+        "name",
+        "get_program_year",
+        "start_datetime",
+        "end_datetime",
+        "theme",
+        "scripture_reference",
+    )
+    search_fields = ("name", "theme", "scripture_reference", "description")
     list_filter = (ProgramStartYearFilter,)
     resource_class = ProgramResource
     program_year_lookup = "start_datetime__year"

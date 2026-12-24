@@ -153,7 +153,7 @@ class LoginSerializer(serializers.Serializer):
 
 class TagSerializer(serializers.Serializer):
     cys_code = serializers.CharField()
-    program_id = serializers.CharField()
+    program_id = serializers.CharField(required=False, allow_blank=True, allow_null=True)
 
 
 class RegistrarSerializer(serializers.ModelSerializer):

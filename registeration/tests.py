@@ -307,3 +307,94 @@ class AdminJazzminAndExportTests(TestCase):
         )
         for row in reg_rows:
             self.assertEqual(row["Program Year"], "2025")
+
+
+class GetUserTagTests(TestCase):
+    @staticmethod
+    def _extract_pdf_text_bytes(pdf_bytes):
+        import base64
+        import re
+        import zlib
+
+        chunks = [pdf_bytes]
+        for match in re.finditer(rb"stream\r?\n(.*?)\r?\n?endstream", pdf_bytes, re.DOTALL):
+            raw = match.group(1).strip()
+            try:
+                chunks.append(zlib.decompress(base64.a85decode(raw, adobe=True)))
+            except Exception:
+                try:
+                    chunks.append(zlib.decompress(raw))
+                except Exception:
+                    pass
+        return b"\n".join(chunks)
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user(username="CYS27-M10", password="pw")
+        cls.attendee = Attendee.objects.create(
+            attendee_user=cls.user,
+            cys_code="CYS27-M10",
+            surname="TER",
+            other_name="Daniel",
+            sex="M",
+            state="Benue",
+            lga_of_residence="Makurdi",
+            town_of_residence="Wurukum",
+            church="Mission House",
+        )
+        cls.prog_2027 = Program.objects.create(
+            name="Christian Youth Summit Makurdi 2027",
+            start_datetime=date(2027, 1, 6),
+            end_datetime=date(2027, 1, 9),
+            theme="Zealous for Good Works",
+            scripture_reference="Titus 2:14",
+        )
+        cls.prog_custom = Program.objects.create(
+            name="Youth Summit",
+            start_datetime=date(2028, 1, 5),
+            end_datetime=date(2028, 1, 8),
+            theme="Arise and Shine (Isaiah 60:1)",
+        )
+
+    def test_get_user_tag_2027_returns_pdf_and_records_auth(self):
+        from program.models import ProgramAuthentication
+
+        resp = self.client.post(
+            "/reg/get-user-tag",
+            {"cys_code": "CYS27-M10", "program_id": str(self.prog_2027.id)},
+            content_type="application/json",
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp["Content-Type"], "application/pdf")
+        self.assertTrue(resp.content.startswith(b"%PDF-"))
+        pdf_text = self._extract_pdf_text_bytes(resp.content)
+        self.assertIn(b"ZEALOUS FOR GOOD WORKS", pdf_text)
+        self.assertIn(b"TITUS 2:14", pdf_text)
+        self.assertNotIn(b"Summit 2024", pdf_text)
+        self.assertNotIn(b"FOR THE MASTER'S USE", pdf_text)
+        self.assertTrue(
+            ProgramAuthentication.objects.filter(
+                attendee=self.attendee, program=self.prog_2027
+            ).exists()
+        )
+
+    def test_get_user_tag_defaults_to_latest_program_when_program_id_omitted(self):
+        resp = self.client.post(
+            "/reg/get-user-tag",
+            {"cys_code": "CYS27-M10"},
+            content_type="application/json",
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp["Content-Type"], "application/pdf")
+        pdf_text = self._extract_pdf_text_bytes(resp.content)
+        self.assertIn(b"Youth Summit 2028", pdf_text)
+        self.assertIn(b"ARISE AND SHINE", pdf_text)
+        self.assertIn(b"ISAIAH 60:1", pdf_text)
+
+    def test_get_user_tag_invalid_cys_code_returns_400(self):
+        resp = self.client.post(
+            "/reg/get-user-tag",
+            {"cys_code": "INVALID-CODE", "program_id": str(self.prog_2027.id)},
+            content_type="application/json",
+        )
+        self.assertEqual(resp.status_code, 400)

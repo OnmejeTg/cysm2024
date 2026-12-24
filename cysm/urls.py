@@ -27,6 +27,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("reg/", include(reg_urls)),
     path("program/", include(program_urls)),
+    path("blog/", include("blog.urls")),
     path("user_auth/", include(userauth_urls))
 ]
 
