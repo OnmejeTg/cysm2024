@@ -72,9 +72,8 @@ class ProgramAdmin(ProgramYearExportMixin, ImportExportModelAdmin):
         "start_datetime",
         "end_datetime",
         "theme",
-        "scripture_reference",
     )
-    search_fields = ("name", "theme", "scripture_reference", "description")
+    search_fields = ("name", "theme", "description")
     list_filter = (ProgramStartYearFilter,)
     resource_class = ProgramResource
     program_year_lookup = "start_datetime__year"

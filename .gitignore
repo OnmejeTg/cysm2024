@@ -199,5 +199,7 @@ db.sqlite3
 
 
 */migrations
+!blog/migrations/
+!blog/migrations/*.py
 
 *.pdf

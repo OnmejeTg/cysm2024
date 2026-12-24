@@ -346,8 +346,7 @@ class GetUserTagTests(TestCase):
             name="Christian Youth Summit Makurdi 2027",
             start_datetime=date(2027, 1, 6),
             end_datetime=date(2027, 1, 9),
-            theme="Zealous for Good Works",
-            scripture_reference="Titus 2:14",
+            theme="Zealous for Good Works (Titus 2:14)",
         )
         cls.prog_custom = Program.objects.create(
             name="Youth Summit",

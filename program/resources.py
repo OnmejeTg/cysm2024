@@ -14,7 +14,6 @@ class ProgramResource(resources.ModelResource):
             "start_datetime",
             "end_datetime",
             "theme",
-            "scripture_reference",
             "description",
         )
         export_order = (
@@ -23,7 +22,6 @@ class ProgramResource(resources.ModelResource):
             "start_datetime",
             "end_datetime",
             "theme",
-            "scripture_reference",
             "description",
         )
 
