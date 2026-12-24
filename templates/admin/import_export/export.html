@@ -1,0 +1,138 @@
+{% extends "admin/import_export/base.html" %}
+{% load i18n admin_urls static import_export_tags jazzmin %}
+{% get_jazzmin_ui_tweaks as jazzmin_ui %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <script type="text/javascript" src="{% url 'admin:jsi18n' %}"></script>
+    {{ form.media }}
+{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'vendor/select2/css/select2.min.css' %}">
+{% endblock %}
+
+{% block breadcrumbs_last %}
+    {% translate "Export" %}
+{% endblock %}
+
+{% block content %}
+    <div class="col-12">
+        <form action="{{ export_url }}" method="POST" class="form-horizontal">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-12 col-lg-9">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">{% translate "Export" %}</h3>
+                        </div>
+                        <div class="card-body">
+                            {% if form.initial.export_items %}
+                                <div class="alert alert-info">
+                                    {% blocktranslate count len=form.initial.export_items|length trimmed %}
+                                        Export {{ len }} selected item.
+                                        {% plural %}
+                                        Export {{ len }} selected items.
+                                    {% endblocktranslate %}
+                                </div>
+                            {% endif %}
+
+                            {% if form.export_items.errors %}
+                                <div class="alert alert-danger">
+                                    {{ form.export_items.errors }}
+                                </div>
+                            {% endif %}
+
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger">
+                                    {{ form.non_field_errors }}
+                                </div>
+                            {% endif %}
+
+                            {% for field in form.visible_fields %}
+                                {% if field.field.is_selectable_field %}
+                                    <div class="selectable-field-export-row mb-2" resource-index="{{ field.field.resource_index }}">
+                                        {% if field.field.initial_field %}
+                                            <hr>
+                                            <p class="font-weight-bold mb-2">
+                                                {% translate "This exporter will export the following fields:" %}
+                                            </p>
+                                            {% if form.visible_fields|length >= 2 %}
+                                                <div class="form-check mb-2">
+                                                    <input type="checkbox"
+                                                           class="select-toggle form-check-input"
+                                                           id="select-all-toggle"
+                                                           name="select-all-toggle"
+                                                           onchange="onSelectToggleChange(event)"
+                                                           checked>
+                                                    <label class="form-check-label font-weight-bold" for="select-all-toggle">
+                                                        {% translate "Select all" %}
+                                                    </label>
+                                                </div>
+                                            {% endif %}
+                                        {% endif %}
+                                        {{ field.errors }}
+                                        <div class="form-check">
+                                            {{ field }}
+                                            {{ field.label_tag }}
+                                        </div>
+                                        {% if field.help_text %}
+                                            <small class="form-text text-muted">{{ field.help_text }}</small>
+                                        {% endif %}
+                                    </div>
+                                {% else %}
+                                    <div class="form-group row">
+                                        <div class="col-sm-3 col-form-label">
+                                            {{ field.label_tag }}
+                                        </div>
+                                        <div class="col-sm-9">
+                                            {{ field.errors }}
+                                            {% if field.field.widget.attrs.readonly %}
+                                                <p class="form-control-plaintext mb-0">{{ field.field.value }}</p>
+                                                {{ field.as_hidden }}
+                                            {% else %}
+                                                {{ field }}
+                                            {% endif %}
+                                            {% if field.help_text %}
+                                                <small class="form-text text-muted">{{ field.help_text }}</small>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% for field in form.hidden_fields %}
+                                {{ field }}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-3">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-file-export"></i>
+                                {% translate "Actions" %}
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group mb-0">
+                                <input type="submit"
+                                       class="btn {{ jazzmin_ui.button_classes.success }} form-control"
+                                       value="{% translate 'Submit' %}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+{% endblock %}
+
+{% block extrajs %}
+    {{ block.super }}
+    <script type="text/javascript" src="{% static 'vendor/select2/js/select2.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'jazzmin/js/change_form.js' %}"></script>
+{% endblock %}
